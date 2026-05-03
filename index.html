@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ANTINA SERVER | Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #050505;
+            font-family: 'Poppins', 'Segoe UI', 'Orbitron', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 26, 26, 0.35);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
+            z-index: 2;
+            padding: 2rem 1.8rem;
+            transition: all 0.3s;
+        }
+
+        .logo-wrapper {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .logo-img {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ff1a1a;
+            box-shadow: 0 0 25px rgba(255, 26, 26, 0.7);
+        }
+
+        .typing-area {
+            text-align: center;
+            margin: 0.5rem 0 1.5rem;
+        }
+        .typing-text {
+            font-size: 1.7rem;
+            font-weight: 800;
+            font-family: 'Orbitron', monospace;
+            color: #ff1a1a;
+            text-shadow: 0 0 10px #ff1a1a;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cursor-blink {
+            animation: blinkCursor 1s step-end infinite;
+        }
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .price-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 1rem 0 1.5rem;
+        }
+        .price-chip {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(255, 26, 26, 0.5);
+            border-radius: 60px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #ffcccc;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            text-align: center;
+        }
+        .price-chip:hover {
+            background: #ff1a1a20;
+            border-color: #ff1a1a;
+            transform: translateY(-2px);
+            box-shadow: 0 0 12px #ff1a1a;
+        }
+        .price-chip span {
+            color: #ff1a1a;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .glass-input {
+            width: 100%;
+            background: rgba(15, 15, 15, 0.9);
+            border: 1.5px solid rgba(255, 26, 26, 0.5);
+            border-radius: 50px;
+            padding: 1rem 1.2rem;
+            font-size: 0.95rem;
+            color: white;
+            outline: none;
+            font-family: monospace;
+        }
+        .glass-input:focus {
+            border-color: #ff1a1a;
+            box-shadow: 0 0 15px rgba(255, 26, 26, 0.5);
+        }
+
+        .btn-neon {
+            width: 100%;
+            padding: 0.9rem;
+            background: rgba(255, 26, 26, 0.1);
+            border: 1.5px solid #ff1a1a;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: #ff1a1a;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+        }
+        .btn-neon:hover {
+            background: #ff1a1a;
+            color: #050505;
+            box-shadow: 0 0 20px #ff1a1a;
+            transform: scale(1.02);
+        }
+        .secondary-btn {
+            background: transparent;
+            border-color: rgba(255, 26, 26, 0.6);
+        }
+        .error-msg {
+            color: #ff3a3a;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 0.8rem;
+            font-weight: bold;
+            text-shadow: 0 0 4px red;
+        }
+        .shake {
+            animation: shakeAnim 0.3s ease-in-out 0s 2;
+        }
+        @keyframes shakeAnim {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="login-container">
+        <div class="logo-wrapper">
+            <img src="https://i.postimg.cc/kG0vjjBK/file-00000000009c7209a084897cd4b72664.png" class="logo-img" alt="ANTINA SERVER">
+        </div>
+        <div class="typing-area">
+            <div class="typing-text" id="typingTitle"></div>
+        </div>
+
+        <!-- Price List Row -->
+        <div class="price-row">
+            <div class="price-chip" data-plan="199 INR - 60 Days (300s MAX)">💰 <span>199₹</span> 60D/300s</div>
+            <div class="price-chip" data-plan="250 INR - Permanent (300s MAX)">🔥 <span>250₹</span> PERM/300s</div>
+            <div class="price-chip" data-plan="250 INR - 60 Days (700s MAX)">⚡ <span>250₹</span> 60D/700s</div>
+            <div class="price-chip" data-plan="299 INR - Permanent (700s MAX)">💎 <span>299₹</span> PERM/700s</div>
+        </div>
+
+        <input type="text" id="accessKeyInput" class="glass-input" placeholder="ENTER ACCESS KEY" autocomplete="off">
+        <button id="confirmLoginBtn" class="btn-neon">✓ CONFIRM & ENTER</button>
+        <button id="buyKeyBtn" class="btn-neon secondary-btn">🛒 BUY KEY (Telegram)</button>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+
+    <script>
+        // ---------- DOM Elements ----------
+        const typingDiv = document.getElementById('typingTitle');
+        const accessInput = document.getElementById('accessKeyInput');
+        const confirmBtn = document.getElementById('confirmLoginBtn');
+        const buyBtn = document.getElementById('buyKeyBtn');
+        const errorDiv = document.getElementById('loginError');
+
+        // Valid Keys
+        const validKeys = {
+            "ANTINA_60D_300S": { days: 60, maxSec: 300 },
+            "ANTINA_PERMANET_300S": { days: 6000, maxSec: 300 },
+            "ANTINA_60D_700S": { days: 60, maxSec: 700 },
+            "ANTINA_PERMANENT_700S": { days: 60000, maxSec: 700 }
+        };
+
+        // Sound effect
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = 880;
+                gain.gain.value = 0.12;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.stop(ctx.currentTime + 0.2);
+                ctx.resume();
+            } catch(e) {}
+        }
+
+        function visualClick(el) {
+            if(!el) return;
+            el.style.transform = 'scale(0.96)';
+            setTimeout(() => { if(el) el.style.transform = ''; }, 100);
+        }
+
+        // Price Chip: redirect to Telegram with auto message
+        document.querySelectorAll('.price-chip').forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const planText = chip.getAttribute('data-plan') || chip.innerText;
+                const message = `hey antina bro i need ${planText} please send me qr`;
+                const encodedMsg = encodeURIComponent(message);
+                window.open(`https://t.me/antinaseller?text=${encodedMsg}`, '_blank');
+                playBeep();
+                visualClick(chip);
+            });
+        });
+
+        // Handle Login
+        function handleLogin() {
+            const key = accessInput.value.trim();
+            const keyData = validKeys[key];
+            
+            if(!keyData) {
+                playBeep();
+                errorDiv.innerText = "❌ INVALID ACCESS KEY";
+                accessInput.classList.add('shake');
+                setTimeout(() => accessInput.classList.remove('shake'), 500);
+                setTimeout(() => errorDiv.innerText = "", 1800);
+                return;
+            }
+
+            // Calculate expiry
+            const expiry = Date.now() + (keyData.days * 24 * 60 * 60 * 1000);
+            localStorage.setItem('antina_key', key);
+            localStorage.setItem('antina_expiry', expiry);
+            localStorage.setItem('antina_maxSeconds', keyData.maxSec);
+            
+            playBeep();
+            visualClick(confirmBtn);
+            
+            // Redirect to dashboard
+            window.location.href = 'home.html';
+        }
+
+        // Buy Key (Direct Telegram)
+        function openTelegram() {
+            playBeep();
+            window.open('https://t.me/antinaseller', '_blank');
+        }
+
+        // Typing Animation
+        let typingTimeout = null;
+        function initTyping() {
+            if(typingTimeout) clearTimeout(typingTimeout);
+            const full = "ANTINA SERVER";
+            typingDiv.innerHTML = '';
+            let i = 0;
+            function typeWriter() {
+                if(i <= full.length) {
+                    typingDiv.innerHTML = full.substring(0, i) + '<span class="cursor-blink">|</span>';
+                    i++;
+                    typingTimeout = setTimeout(typeWriter, 70);
+                } else {
+                    setInterval(() => {
+                        let cursor = typingDiv.querySelector('.cursor-blink');
+                        if(cursor) cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
+                    }, 550);
+                }
+            }
+            typeWriter();
+        }
+
+        // Particles Background
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let w = window.innerWidth, h = window.innerHeight;
+            canvas.width = w; canvas.height = h;
+            let particles = [];
+            for(let i=0;i<80;i++) {
+                particles.push({
+                    x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 1,
+                    alpha: Math.random() * 0.5, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.2
+                });
+            }
+            function draw() {
+                if(!ctx) return;
+                ctx.clearRect(0, 0, w, h);
+                for(let p of particles) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 26, 26, ${p.alpha * 0.6})`;
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if(p.x < 0) p.x = w;
+                    if(p.x > w) p.x = 0;
+                    if(p.y < 0) p.y = h;
+                    if(p.y > h) p.y = 0;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+            window.addEventListener('resize', () => {
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w;
+                canvas.height = h;
+            });
+        }
+
+        // Event Listeners
+        confirmBtn.addEventListener('click', handleLogin);
+        buyBtn.addEventListener('click', openTelegram);
+        accessInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleLogin(); });
+
+        // Auto redirect if already logged in
+        const savedExpiry = localStorage.getItem('antina_expiry');
+        if(savedExpiry && Date.now() < parseInt(savedExpiry)) {
+            window.location.href = 'home.html';
+        }
+
+        initParticles();
+        initTyping();
+
+        // Placeholder typing effect
+        let phIdx = 0;
+        const phText = "ENTER ACCESS KEY";
+        setInterval(() => {
+            if(accessInput && !accessInput.value) {
+                accessInput.placeholder = phText.substring(0, phIdx) + (phIdx < phText.length ? '|' : '');
+                phIdx = (phIdx + 1) % (phText.length + 2);
+                if(phIdx > phText.length) phIdx = 0;
+            }
+        }, 120);
+    </script>
+</body>
+</html>

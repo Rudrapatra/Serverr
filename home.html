@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ANTINA SERVER | Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #050505;
+            font-family: 'Poppins', 'Segoe UI', 'Orbitron', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 26, 26, 0.35);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
+            z-index: 2;
+            padding: 1.8rem 1.5rem;
+        }
+
+        .logo-small {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ff1a1a;
+            box-shadow: 0 0 15px rgba(255,26,26,0.5);
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .btn-neon {
+            padding: 0.5rem 1.3rem;
+            background: rgba(255, 26, 26, 0.1);
+            border: 1.5px solid #ff1a1a;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: #ff1a1a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-neon:hover {
+            background: #ff1a1a;
+            color: #050505;
+            box-shadow: 0 0 18px #ff1a1a;
+            transform: scale(1.02);
+        }
+        .btn-neon:active {
+            transform: scale(0.98);
+        }
+
+        .status-card {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 26, 26, 0.3);
+            transition: all 0.2s;
+        }
+
+        .title-sm {
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            color: #ffaaaa;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .countdown-glow {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: monospace;
+            background: linear-gradient(135deg, #ff5e5e, #ff1a1a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .seconds-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            text-align: center;
+            color: #ff1a1a;
+            text-shadow: 0 0 15px #ff1a1a;
+            margin: 8px 0;
+            font-family: monospace;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #2a2a2a;
+            border-radius: 10px;
+            outline: none;
+        }
+        input[type="range"]:focus {
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            width: 22px;
+            height: 22px;
+            background: #ff1a1a;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px #ff1a1a;
+            border: 1px solid white;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .history-list {
+            max-height: 230px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-list::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: #ff1a1a;
+            border-radius: 10px;
+        }
+
+        .history-item {
+            background: rgba(15, 15, 15, 0.9);
+            border-left: 3px solid #ff1a1a;
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .history-item.completed {
+            opacity: 0.55;
+            border-left-color: #666;
+        }
+        .attack-status {
+            font-weight: bold;
+            font-size: 0.7rem;
+            background: #ff1a1a30;
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #ffaaaa;
+        }
+        .attack-status.completed-status {
+            background: #333;
+            color: #aaa;
+        }
+        .warning-text {
+            font-size: 0.7rem;
+            color: #ff8888;
+            text-align: center;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        .attack-blocked {
+            pointer-events: none;
+            opacity: 0.65;
+        }
+        .pulse-attack {
+            animation: attackPulse 0.45s ease-out;
+        }
+        @keyframes attackPulse {
+            0% { box-shadow: 0 0 0 0 #ff1a1a; border-color: #ff1a1a; }
+            70% { box-shadow: 0 0 0 14px rgba(255,26,26,0); }
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .key-badge {
+            background: rgba(255,26,26,0.2);
+            border-radius: 20px;
+            padding: 4px 8px;
+            font-size: 0.65rem;
+            color: #ffaaaa;
+            text-align: center;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="dashboard-container">
+        <div class="flex-between">
+            <img src="https://i.postimg.cc/kG0vjjBK/file-00000000009c7209a084897cd4b72664.png" class="logo-small" alt="ANTINA">
+            <button id="logoutBtn" class="btn-neon">⤫ LOGOUT</button>
+        </div>
+
+        <div class="status-card">
+            <div class="title-sm">🔐 KEY STATUS • PREMIUM ACTIVE</div>
+            <div id="remainingTimeDisplay" class="countdown-glow">--d --h --m --s</div>
+            <div class="key-badge" id="keyTypeBadge">MAX: -- SECONDS</div>
+        </div>
+
+        <div class="status-card" id="attackPanel">
+            <div class="title-sm">🎯 ATTACK CONTROL</div>
+            <input type="range" id="attackSlider" min="10" max="300" value="60">
+            <div id="sliderValue" class="seconds-value">60 SECONDS</div>
+            <button id="attackBtn" class="btn-neon" style="width:100%; margin-top:6px;">⚡ CONFIRM ATTACK</button>
+            <div id="attackWarning" class="warning-text"></div>
+        </div>
+
+        <div class="status-card">
+            <div class="title-sm">📜 ATTACK HISTORY</div>
+            <div id="historyContainer" class="history-list">
+                <div style="text-align:center; color:#aaa; padding: 20px;">— No attacks yet —</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- CHECK AUTHENTICATION ----------
+        const savedExpiry = localStorage.getItem('antina_expiry');
+        const savedMax = localStorage.getItem('antina_maxSeconds');
+        const savedKey = localStorage.getItem('antina_key');
+        
+        // Redirect to login if not authenticated or expired
+        if(!savedExpiry || Date.now() >= parseInt(savedExpiry)) {
+            localStorage.removeItem('antina_key');
+            localStorage.removeItem('antina_expiry');
+            localStorage.removeItem('antina_maxSeconds');
+            window.location.href = 'index.html';
+        }
+        
+        // Current user data
+        let maxSecondsLimit = parseInt(savedMax) || 300;
+        let expiryTimestamp = parseInt(savedExpiry);
+        let isAttackRunning = false;
+        let activeAttackInterval = null;
+        let attackEndTimer = null;
+        let countdownInterval = null;
+        
+        // DOM elements
+        const remainingSpan = document.getElementById('remainingTimeDisplay');
+        const attackSlider = document.getElementById('attackSlider');
+        const sliderValueSpan = document.getElementById('sliderValue');
+        const attackBtn = document.getElementById('attackBtn');
+        const warningDiv = document.getElementById('attackWarning');
+        const historyContainer = document.getElementById('historyContainer');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const attackPanelDiv = document.getElementById('attackPanel');
+        const keyBadge = document.getElementById('keyTypeBadge');
+        
+        // Set key badge
+        keyBadge.innerText = `⚡ MAX ATTACK: ${maxSecondsLimit} SECONDS`;
+        
+        // Set slider max and value
+        attackSlider.max = maxSecondsLimit;
+        attackSlider.value = Math.min(60, maxSecondsLimit);
+        sliderValueSpan.innerText = attackSlider.value + " SECONDS";
+        
+        // Sound Effect
+        function playBeep(type = 'click') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = type === 'click' ? 880 : 1250;
+                gain.gain.value = 0.12;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.stop(ctx.currentTime + 0.2);
+                ctx.resume();
+            } catch(e) {}
+        }
+        
+        function visualClick(el) {
+            if(!el) return;
+            el.style.transform = 'scale(0.96)';
+            setTimeout(() => { if(el) el.style.transform = ''; }, 100);
+        }
+        
+        // Countdown Timer for Key Expiry
+        function startExpiryCountdown() {
+            if(countdownInterval) clearInterval(countdownInterval);
+            function update() {
+                const now = Date.now();
+                const diff = expiryTimestamp - now;
+                if(diff <= 0) {
+                    localStorage.removeItem('antina_key');
+                    localStorage.removeItem('antina_expiry');
+                    localStorage.removeItem('antina_maxSeconds');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor((diff % 86400000) / 3600000);
+                const mins = Math.floor((diff % 3600000) / 60000);
+                const secs = Math.floor((diff % 60000) / 1000);
+                remainingSpan.innerText = `${days}d ${hours}h ${mins}m ${secs}s`;
+            }
+            update();
+            countdownInterval = setInterval(update, 1000);
+        }
+        
+        // Update slider display
+        attackSlider.addEventListener('input', () => {
+            sliderValueSpan.innerText = attackSlider.value + " SECONDS";
+        });
+        
+        // Stop current attack (internal cleanup)
+        function stopCurrentAttack() {
+            if(activeAttackInterval) {
+                clearInterval(activeAttackInterval);
+                activeAttackInterval = null;
+            }
+            if(attackEndTimer) {
+                clearTimeout(attackEndTimer);
+                attackEndTimer = null;
+            }
+            isAttackRunning = false;
+            attackBtn.disabled = false;
+            attackPanelDiv.classList.remove('attack-blocked');
+        }
+        
+        // Add attack to history with live timer
+        function addAttackToHistory(durationSec) {
+            // Remove placeholder if needed
+            if(historyContainer.children.length === 1 && historyContainer.children[0].innerText.includes("No attacks")) {
+                historyContainer.innerHTML = '';
+            }
+            
+            let remaining = durationSec;
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <div>
+                    <strong>⚔️ ATTACK</strong> 
+                    <span style="font-size:0.7rem; opacity:0.8;">(${durationSec}s)</span>
+                    <br>
+                    <span class="timer-text" style="font-size:0.75rem; font-family:monospace;">${remaining}s remaining</span>
+                </div>
+                <div><span class="attack-status">RUNNING</span></div>
+            `;
+            historyContainer.prepend(historyItem);
+            
+            // Limit history to 8 items
+            if(historyContainer.children.length > 8) {
+                historyContainer.removeChild(historyContainer.lastChild);
+            }
+            
+            const timerSpan = historyItem.querySelector('.timer-text');
+            const statusSpan = historyItem.querySelector('.attack-status');
+            
+            const interval = setInterval(() => {
+                if(remaining > 0) {
+                    remaining--;
+                    if(timerSpan) timerSpan.innerText = `${remaining}s remaining`;
+                }
+                if(remaining <= 0) {
+                    clearInterval(interval);
+                    if(statusSpan) {
+                        statusSpan.innerText = "COMPLETED";
+                        statusSpan.classList.add('completed-status');
+                        statusSpan.style.background = "#333";
+                    }
+                    historyItem.classList.add('completed');
+                    if(activeAttackInterval === interval) activeAttackInterval = null;
+                }
+            }, 1000);
+            
+            return interval;
+        }
+        
+        // Start new attack (only one at a time)
+        function startAttack(seconds) {
+            if(isAttackRunning) {
+                warningDiv.innerText = "⚠️ Attack already in progress! Please wait.";
+                setTimeout(() => { 
+                    if(warningDiv.innerText === "⚠️ Attack already in progress! Please wait.") 
+                        warningDiv.innerText = ""; 
+                }, 2000);
+                playBeep('click');
+                return false;
+            }
+            
+            // Lock the attack system
+            isAttackRunning = true;
+            attackBtn.disabled = true;
+            attackPanelDiv.classList.add('attack-blocked');
+            warningDiv.innerText = "🔥 ATTACK IN PROGRESS...";
+            
+            // Add to history and get the countdown interval
+            const attackInterval = addAttackToHistory(seconds);
+            activeAttackInterval = attackInterval;
+            
+            // Set timer to release lock after attack duration
+            attackEndTimer = setTimeout(() => {
+                isAttackRunning = false;
+                attackBtn.disabled = false;
+                attackPanelDiv.classList.remove('attack-blocked');
+                warningDiv.innerText = "✅ Attack completed. Ready for next attack.";
+                setTimeout(() => { 
+                    if(warningDiv.innerText === "✅ Attack completed. Ready for next attack.") 
+                        warningDiv.innerText = ""; 
+                }, 2500);
+                attackEndTimer = null;
+            }, seconds * 1000);
+            
+            // Pulse animation on attack panel
+            const card = document.querySelector('#attackPanel');
+            if(card) {
+                card.classList.add('pulse-attack');
+                setTimeout(() => card.classList.remove('pulse-attack'), 500);
+            }
+            
+            playBeep('confirm');
+            visualClick(attackBtn);
+            return true;
+        }
+        
+        // Attack button handler
+        function onAttackClick() {
+            if(!maxSecondsLimit) return;
+            const secs = parseInt(attackSlider.value);
+            if(secs < 10 || secs > maxSecondsLimit) {
+                warningDiv.innerText = `❌ Seconds must be between 10 and ${maxSecondsLimit}`;
+                setTimeout(() => { 
+                    if(warningDiv.innerText.includes("must be between")) 
+                        warningDiv.innerText = ""; 
+                }, 2000);
+                playBeep('click');
+                return;
+            }
+            startAttack(secs);
+        }
+        
+        // Logout function
+        function logout() {
+            playBeep('click');
+            localStorage.removeItem('antina_key');
+            localStorage.removeItem('antina_expiry');
+            localStorage.removeItem('antina_maxSeconds');
+            stopCurrentAttack();
+            window.location.href = 'index.html';
+        }
+        
+        // Particles Background
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let w = window.innerWidth, h = window.innerHeight;
+            canvas.width = w; canvas.height = h;
+            let particles = [];
+            for(let i=0;i<80;i++) {
+                particles.push({
+                    x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 1,
+                    alpha: Math.random() * 0.5, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.2
+                });
+            }
+            function draw() {
+                if(!ctx) return;
+                ctx.clearRect(0, 0, w, h);
+                for(let p of particles) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 26, 26, ${p.alpha * 0.6})`;
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if(p.x < 0) p.x = w;
+                    if(p.x > w) p.x = 0;
+                    if(p.y < 0) p.y = h;
+                    if(p.y > h) p.y = 0;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+            window.addEventListener('resize', () => {
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w;
+                canvas.height = h;
+            });
+        }
+        
+        // Event binding
+        attackBtn.addEventListener('click', onAttackClick);
+        logoutBtn.addEventListener('click', logout);
+        
+        // Initialize
+        initParticles();
+        startExpiryCountdown();
+    </script>
+</body>
+</html>
